@@ -1,5 +1,5 @@
 // src/TreasureMapGuide.ts
-// Notices when the player rubs a treasure map and shows a small corner panel with the
+// Notices when the player uses a treasure map and shows a small corner panel with the
 // dig coordinates, the player's current position, whether a shovel is in the inventory,
 // and a "Map link" button to the wiki dig-spot marker.
 //
@@ -195,8 +195,13 @@ var TreasureMapGuide = class extends Plugin {
   _openWiki() {
     if (!this._dig) return;
     const { x, z, level } = this._dig;
-    const basePage = level === 0 ? "UndergroundMap" : "Map";
-    const url = WIKI_BASE + basePage + "?marker=treasure_maps@" + z + ".000:" + x + ".000";
+    // New map system: a single "Map" page for both layers, distinguished by
+    // a #layer= hash rather than separate Map/UndergroundMap pages. Marker
+    // IDs are coordinate-based ("groupId@y:x", no forced decimals) rather
+    // than the old fixed "@Y.000:X.000" format.
+    const layerSlug = level === 0 ? "underground" : "overworld";
+    const markerId = "treasure_maps@" + z + ":" + x;
+    const url = WIKI_BASE + "Map#layer=" + layerSlug + "&marker=" + encodeURIComponent(markerId);
     try { window.open(url); } catch (e) { this.log("could not open wiki: " + e.message); }
   }
 
